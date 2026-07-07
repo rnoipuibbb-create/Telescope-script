@@ -1,0 +1,115 @@
+-- [[ Telescope Professional Script ]] --
+-- [[ Created By: Yusef Gameplay ]] --
+
+local Player = game.Players.LocalPlayer
+local Camera = game.Workspace.CurrentCamera
+local TweenService = game:GetService("TweenService")
+
+-- إنشاء الواجهة
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "Yusef_Telescope_Real"
+ScreenGui.Parent = Player:WaitForChild("PlayerGui")
+ScreenGui.ResetOnSpawn = false
+
+-- 1. زر الإخفاء والإظهار (Mini Toggle)
+local MiniButton = Instance.new("TextButton")
+MiniButton.Size = UDim2.new(0, 42, 0, 42)
+MiniButton.Position = UDim2.new(0.02, 0, 0.4, 0)
+MiniButton.BackgroundColor3 = Color3.fromRGB(0, 120, 255)
+MiniButton.Text = "T" -- T لـ Telescope
+MiniButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+MiniButton.Font = Enum.Font.GothamBold
+MiniButton.Parent = ScreenGui
+MiniButton.Draggable = true
+
+local MiniCorner = Instance.new("UICorner")
+MiniCorner.CornerRadius = UDim.new(1, 0)
+MiniCorner.Parent = MiniButton
+
+-- 2. الإطار الرئيسي (Main Menu)
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 160, 0, 140)
+MainFrame.Position = UDim2.new(0.1, 0, 0.4, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+MainFrame.Visible = true
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.Parent = MainFrame
+
+-- العنوان (Telescope)
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0.25, 0)
+Title.Text = "Telescope"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.BackgroundTransparency = 1
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 16
+Title.Parent = MainFrame
+
+-- زر التشغيل (Telescope Mode)
+local ToggleBtn = Instance.new("TextButton")
+ToggleBtn.Size = UDim2.new(0.85, 0, 0.25, 0)
+ToggleBtn.Position = UDim2.new(0.075, 0, 0.3, 0)
+ToggleBtn.Text = "Telescope: OFF"
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleBtn.Font = Enum.Font.Gotham
+ToggleBtn.Parent = MainFrame
+
+local BtnCorner = Instance.new("UICorner")
+BtnCorner.Parent = ToggleBtn
+
+-- خانة تعديل الزووم (Set Zoom)
+local ZoomInput = Instance.new("TextBox")
+ZoomInput.Size = UDim2.new(0.85, 0, 0.2, 0)
+ZoomInput.Position = UDim2.new(0.075, 0, 0.65, 0)
+ZoomInput.PlaceholderText = "Set Zoom (1-70)"
+ZoomInput.Text = "20"
+ZoomInput.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+ZoomInput.TextColor3 = Color3.fromRGB(0, 255, 120)
+ZoomInput.Parent = MainFrame
+
+-- اسم المالك في الأسفل
+local OwnerLabel = Instance.new("TextLabel")
+OwnerLabel.Size = UDim2.new(1, 0, 0.15, 0)
+OwnerLabel.Position = UDim2.new(0, 0, 0.85, 0)
+OwnerLabel.Text = "By: Yusef Gameplay"
+OwnerLabel.TextColor3 = Color3.fromRGB(255, 200, 0)
+OwnerLabel.BackgroundTransparency = 1
+OwnerLabel.Font = Enum.Font.Code
+OwnerLabel.TextSize = 10
+OwnerLabel.Parent = MainFrame
+
+-- [[ البرمجة الوظيفية ]] --
+
+local isOn = false
+local defaultFOV = 70
+
+-- إخفاء وإظهار المنيو
+MiniButton.MouseButton1Click:Connect(function()
+    MainFrame.Visible = not MainFrame.Visible
+end)
+
+-- وظيفة التقريب (Telescope Zoom)
+local function applyTelescope()
+    local zoomVal = tonumber(ZoomInput.Text) or 20
+    zoomVal = math.clamp(zoomVal, 1, 70)
+    
+    local targetFOV = isOn and zoomVal or defaultFOV
+    -- تأثير زووم ناعم مثل التلسكوب الحقيقي
+    TweenService:Create(Camera, TweenInfo.new(0.5, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {FieldOfView = targetFOV}):Play()
+end
+
+ToggleBtn.MouseButton1Click:Connect(function()
+    isOn = not isOn
+    ToggleBtn.Text = isOn and "Telescope: ON" or "Telescope: OFF"
+    ToggleBtn.BackgroundColor3 = isOn and Color3.fromRGB(0, 150, 80) or Color3.fromRGB(40, 40, 40)
+    applyTelescope()
+end)
+
+ZoomInput.FocusLost:Connect(function()
+    if isOn then applyTelescope() end
+end)
